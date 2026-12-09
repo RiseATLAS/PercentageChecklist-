@@ -135,6 +135,14 @@ const utils = {
         }
     },
 
+    // Save only the changed fields so a stale tab can't overwrite unrelated edits.
+    async patchTask(taskId, fields) {
+        await this.dbRef(`tasks/${taskId}`).update({
+            ...fields,
+            updatedAt: Date.now()
+        });
+    },
+
     async deleteTask(taskId) {
         try {
             if (!taskId) {
@@ -193,17 +201,31 @@ const utils = {
         // Simplified event handlers
         const checkbox = li.querySelector('input[type="checkbox"]');
         checkbox.addEventListener('change', async () => {
-            task.completed = checkbox.checked;
-            li.classList.toggle('completed', task.completed);
-            
-            await utils.saveTask(task);
-            updateProgress(getAllTasks());
+            const completed = checkbox.checked;
+            checkbox.disabled = true;
+            try {
+                await utils.patchTask(task.id, { completed });
+                task.completed = completed;
+                li.classList.toggle('completed', completed);
+            } catch (error) {
+                checkbox.checked = Boolean(task.completed);
+                utils.showError('Kunne ikke lagre oppgaven. Prøv igjen.');
+                console.error('Failed to save completion:', error);
+                return;
+            } finally {
+                checkbox.disabled = false;
+                updateProgress(getAllTasks());
+            }
 
-            if (task.completed) {
+            if (completed) {
                 setTimeout(async () => {
                     await utils.triggerCelebration('pig');
                     if (task.categoryId) {
-                        await utils.checkCategoryCompletion(task.categoryId);
+                        try {
+                            await utils.checkCategoryCompletion(task.categoryId);
+                        } catch (error) {
+                            console.error('Failed to check category completion:', error);
+                        }
                     }
                 }, 300);
             }
@@ -213,36 +235,52 @@ const utils = {
         const textSpan = li.querySelector('.task-text');
         textSpan.addEventListener('blur', async () => {
             const newText = this.sanitizeInput(textSpan.textContent);
-            if (newText && newText !== task.text) {
+            textSpan.textContent = newText || task.text;
+            if (!newText || newText === task.text) return;
+
+            textSpan.contentEditable = 'false';
+            try {
+                await utils.patchTask(task.id, { text: newText });
                 task.text = newText;
-                try {
-                    await utils.saveTask(task);
-                } catch (error) {
-                    console.error('Failed to save task text update:', error);
-                    utils.showError('Kunne ikke lagre endringer');
-                }
+            } catch (error) {
+                textSpan.textContent = task.text;
+                console.error('Failed to save task text update:', error);
+                utils.showError('Kunne ikke lagre endringer');
+            } finally {
+                textSpan.contentEditable = 'true';
             }
         });
 
         li.querySelector('.responsibility-select').onchange = async (e) => {
-            task.responsibility = e.target.value;
-            // Update data-value attribute to trigger color change
-            e.target.setAttribute('data-value', e.target.value);
+            const select = e.currentTarget;
+            const responsibility = select.value;
+            select.disabled = true;
             try {
-                await utils.saveTask(task);
+                await utils.patchTask(task.id, { responsibility });
+                task.responsibility = responsibility;
+                select.dataset.value = responsibility;
             } catch (error) {
+                select.value = task.responsibility || 'Begge';
                 console.error('Failed to save responsibility update:', error);
                 utils.showError('Kunne ikke oppdatere ansvarlig');
+            } finally {
+                select.disabled = false;
             }
         };
 
         li.querySelector('.category-select').onchange = async (e) => {
-            task.categoryId = e.target.value;
+            const select = e.currentTarget;
+            const categoryId = select.value;
+            select.disabled = true;
             try {
-                await utils.saveTask(task);
+                await utils.patchTask(task.id, { categoryId });
+                task.categoryId = categoryId;
             } catch (error) {
+                select.value = task.categoryId || '';
                 console.error('Failed to save category update:', error);
                 utils.showError('Kunne ikke oppdatere kategori');
+            } finally {
+                select.disabled = false;
             }
         };
 
