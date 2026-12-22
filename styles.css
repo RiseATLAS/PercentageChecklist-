@@ -189,13 +189,11 @@ button:active {
 
 .task-item {
     display: grid;
-    grid-template-columns: auto 1fr auto auto;
-    grid-template-areas: 
-        "checkbox text selects delete";
+    grid-template-columns: auto minmax(0, 1fr) 120px auto;
     align-items: center;
     gap: 10px;
-    padding: 14px;
-    margin: 10px 0;
+    padding: 8px 12px;
+    margin: 6px 0;
     background: var(--white);
     border: var(--border-width) solid var(--border-color);
     border-radius: var(--border-radius);
@@ -242,53 +240,8 @@ button:active {
     box-shadow: inset 0 1px 3px rgba(0,0,0,0.1);
 }
 
-/* Select Container - Stack category and responsibility */
-.select-container {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    min-width: 120px;
-}
-
-/* Responsibility Select */
-.responsibility-select {
-    width: 100%;
-    font-size: 13px;
-    height: 32px;
-    padding: 4px 10px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    background: linear-gradient(135deg, var(--gray-light) 0%, var(--gray-medium) 100%);
-    border: var(--border-width) solid var(--border-color);
-    font-weight: 600;
-    color: var(--text-secondary);
-    transition: var(--transition);
-}
-
-/* Petter - Baby Blue */
-.responsibility-select[data-value="Petter"] {
-    background: linear-gradient(135deg, var(--baby-blue) 0%, var(--baby-blue-dark) 100%);
-    color: white;
-}
-
-/* Sofie - Baby Pink */
-.responsibility-select[data-value="Sofie"] {
-    background: linear-gradient(135deg, var(--baby-pink) 0%, var(--baby-pink-light) 100%);
-    color: var(--text-pink);
-}
-
-/* Begge - Baby Green */
-.responsibility-select[data-value="Begge"] {
-    background: linear-gradient(135deg, var(--baby-green) 0%, var(--baby-green-dark) 100%);
-    color: var(--text-green);
-}
-
-.responsibility-select:focus {
-    border-color: var(--baby-blue);
-    box-shadow: 0 0 0 3px rgba(137, 207, 240, 0.2);
-}
-
 .category-select {
+    min-width: 0;
     width: 100%;
     font-size: 13px;
     height: 32px;
@@ -779,23 +732,13 @@ input[type="checkbox"] {
     }
     
     .task-item {
-        grid-template-columns: auto 1fr 180px auto;
+        grid-template-columns: auto minmax(0, 1fr) 150px auto;
         min-height: 50px;
         gap: 14px;
     }
     
     .task-text {
         padding: 8px;
-    }
-    
-    .select-container {
-        min-width: 180px;
-    }
-    
-    .responsibility-select {
-        height: 36px;
-        padding: 6px 12px;
-        font-size: 14px;
     }
     
     .category-select {
@@ -926,18 +869,12 @@ input[type="checkbox"] {
     
     .task-item {
         gap: 6px;
-        padding: 10px;
-        margin: 8px 0;
-        grid-template-columns: auto 1fr 95px auto;
+        padding: 6px 8px;
+        margin: 5px 0;
+        grid-template-columns: auto minmax(0, 1fr) 95px auto;
         border-radius: 12px;
     }
     
-    .select-container {
-        min-width: 95px;
-        gap: 4px;
-    }
-    
-    .responsibility-select,
     .category-select {
         font-size: 11px;
         height: 28px;
@@ -979,6 +916,19 @@ input[type="checkbox"] {
     .storage-toggle {
         padding: 6px 10px;
         font-size: 12px;
+    }
+}
+
+@media (min-width: 768px) and (max-width: 1199px) {
+    .task-item {
+        grid-template-columns: auto minmax(0, 1fr) 105px auto;
+        gap: 6px;
+        padding: 6px 8px;
+    }
+
+    .task-item .category-select {
+        padding-inline: 6px;
+        font-size: 13px;
     }
 }
 
