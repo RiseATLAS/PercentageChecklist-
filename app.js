@@ -175,26 +175,18 @@ const utils = {
         
         // Simplified - no excessive ARIA
         const sanitizedText = this.sanitizeInput(task.text);
-        const responsibility = task.responsibility || 'Begge';
         
         li.innerHTML = `
             <input type="checkbox" 
                    ${task.completed ? 'checked' : ''} 
                    aria-label="Fullfør oppgave">
             <span class="task-text" contenteditable="true">${sanitizedText}</span>
-            <div class="select-container">
-                <select class="category-select" aria-label="Velg kategori">
-                    <option value="">Ingen kategori</option>
-                    ${Object.entries(categories.data).map(([id, cat]) => 
-                        `<option value="${id}" ${task.categoryId === id ? 'selected' : ''}>${cat.name}</option>`
-                    ).join('')}
-                </select>
-                <select class="responsibility-select" data-value="${responsibility}" aria-label="Velg ansvarlig" title="Ansvarlig">
-                    <option value="Begge" ${responsibility === 'Begge' ? 'selected' : ''}>Begge</option>
-                    <option value="Petter" ${responsibility === 'Petter' ? 'selected' : ''}>Petter</option>
-                    <option value="Sofie" ${responsibility === 'Sofie' ? 'selected' : ''}>Sofie</option>
-                </select>
-            </div>
+            <select class="category-select" aria-label="Velg kategori">
+                <option value="">Ingen kategori</option>
+                ${Object.entries(categories.data).map(([id, cat]) => 
+                    `<option value="${id}" ${task.categoryId === id ? 'selected' : ''}>${cat.name}</option>`
+                ).join('')}
+            </select>
             <button class="delete" title="Slett oppgave" aria-label="Slett oppgave">×</button>
         `;
 
@@ -250,23 +242,6 @@ const utils = {
                 textSpan.contentEditable = 'true';
             }
         });
-
-        li.querySelector('.responsibility-select').onchange = async (e) => {
-            const select = e.currentTarget;
-            const responsibility = select.value;
-            select.disabled = true;
-            try {
-                await utils.patchTask(task.id, { responsibility });
-                task.responsibility = responsibility;
-                select.dataset.value = responsibility;
-            } catch (error) {
-                select.value = task.responsibility || 'Begge';
-                console.error('Failed to save responsibility update:', error);
-                utils.showError('Kunne ikke oppdatere ansvarlig');
-            } finally {
-                select.disabled = false;
-            }
-        };
 
         li.querySelector('.category-select').onchange = async (e) => {
             const select = e.currentTarget;
